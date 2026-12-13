@@ -843,3 +843,40 @@ test('inquiry CSP allows Cloudflare scripts, frames, and connections without cli
   assert.doesNotMatch(csp, /api\.resend\.com/);
   assert.match(csp, /frame-ancestors 'none'/);
 });
+
+test('one services page connects each case study to a real fragment and keeps rates separate', async () => {
+  const { SERVICES_META, SERVICE_GROUPS, SERVICE_FAQ, servicesForStudy, servicesStructuredData } = await import('../src/content/services.mjs');
+  const { PROJECT_FIELDS } = await import('../src/content/project-inquiry.mjs');
+  const { parsePortfolioRoute, isPortfolioRoutePath } = await import('../src/routes.js');
+  const html = readDist('services', 'index.html');
+  assert.deepEqual(sitemapUrls().filter(url => url.includes('/services')), [SERVICES_META.url]);
+  assert.ok(readDist('llms.txt').includes(SERVICES_META.url));
+  assert.deepEqual(getStructuredData(html), servicesStructuredData());
+  assert.doesNotMatch(html, /ratecard|\$[0-9]|"price"/i);
+  assert.equal(parsePortfolioRoute('/services/').type, 'services');
+  assert.ok(isPortfolioRoutePath('/services/'));
+  assert.ok(!isPortfolioRoutePath('/services/unused'));
+  const ids = [...getRootContent(html).matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.includes('inquiry'));
+  const options = PROJECT_FIELDS.find(field => field.name === 'service').options;
+  const studies = caseStudySource();
+  for (const group of SERVICE_GROUPS) {
+    assert.ok(ids.includes(group.id));
+    assert.ok(group.items.some(item => item.studies.includes(group.example)));
+    assert.ok(html.includes(`href="/work/${group.example}/"`));
+    for (const item of group.items) {
+      assert.ok(ids.includes(item.id) && options.includes(item.name));
+      assert.ok(html.includes(escapeText(item.detail)));
+      for (const id of item.studies) assert.ok(studies.some(study => study.id === id));
+    }
+  }
+  for (const [question, answer] of SERVICE_FAQ) {
+    assert.ok(html.includes(escapeText(question)) && html.includes(escapeText(answer)));
+  }
+  for (const study of studies) {
+    const related = servicesForStudy(study.id);
+    assert.ok(related.length);
+    for (const item of related) assert.ok(readDist('work', study.id, 'index.html').includes(`href="/services/#${item.id}"`));
+  }
+});

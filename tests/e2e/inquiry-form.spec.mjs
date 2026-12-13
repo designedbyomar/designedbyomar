@@ -318,3 +318,48 @@ for (const [code, retryable] of [['110200', false], ['110600', true]]) {
     await expect(page.getByLabel('Name (required)', { exact: true })).toHaveValue('Example Client');
   });
 }
+
+test('consulting inquiries preserve work, select services and count only confirmed sends', async ({ page }) => {
+  const posts = [];
+  await installForm(page, route => {
+    posts.push(route.request().postDataJSON());
+    return route.fulfill({ json: { sent: true } });
+  });
+  await page.goto('/services/#ux-audits');
+  const form = page.locator('.services .inquiry-form');
+  await expect(form.getByRole('button', { name: 'Send inquiry' })).toBeEnabled();
+  await page.evaluate(() => { window.trackAnalyticsEvent = (...args) => window.inquiryEvents.push(args); });
+  expect(await page.evaluate(() => window.verificationOptions.action)).toBe('services_inquiry');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Discuss UX audits' }).click();
+  const name = form.getByLabel('Name (required)', { exact: true });
+  await expect(name).toBeFocused();
+  await name.fill('Private Name');
+  await expect(form.locator('#inquiry-service')).toHaveText('UX audits');
+  await page.getByRole('button', { name: 'Discuss Notion consulting' }).click();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue('Private Name');
+  await expect(form.locator('#inquiry-service')).toHaveText('Notion consulting');
+  await expect(page.locator('#inquiry a[href^="mailto:"]')).toHaveAttribute('href', /Notion%20consulting/);
+  expect(await form.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const send = form.getByRole('button', { name: 'Send inquiry' });
+  await send.click();
+  await expect(form.getByRole('alert')).toBeFocused();
+  expect(posts).toHaveLength(0);
+  await form.getByLabel('Work email (required)').fill('client@example.com');
+  await form.getByLabel('Company (required)').fill('Private Company');
+  await choose(form, 'Desired timeline (required)', 'Later');
+  await form.getByLabel('Project description (required)').fill('Private goals');
+  await send.click();
+  await expect(form.getByRole('status')).toContainText('Your inquiry has been sent');
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({ source: 'services', service: 'Notion consulting', budget: '', website: '' });
+  expect(posts[0]).not.toHaveProperty('budgetBasis');
+  const events = await page.evaluate(() => window.inquiryEvents);
+  expect(events.filter(([event]) => event.startsWith('inquiry_'))).toEqual([
+    ['inquiry_started', { section: 'services' }], ['inquiry_submitted', { section: 'services' }],
+  ]);
+  expect(JSON.stringify(events)).not.toMatch(/Private|client@example|fixture-token/);
+  await page.getByRole('button', { name: 'Discuss UX audits' }).click();
+  await expect(form.getByRole('status')).toContainText('Your inquiry has been sent');
+});

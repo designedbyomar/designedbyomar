@@ -84,6 +84,7 @@ export const SiteFooter = ({ onHome, scrollToSection, onEvent = () => {}, onLogo
             >
               Work
             </LinkButton>
+            <LinkButton variant="text" href="/services/" className="text-link site-footer-link">Services</LinkButton>
             <LinkButton variant="text"
               href="/about"
               className="text-link site-footer-link"

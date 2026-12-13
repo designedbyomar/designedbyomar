@@ -477,7 +477,7 @@ const TopBar = ({ theme, setTheme, navOpen, onToggleNav, triggerRef }) => {
         {/* Mirrors the site header. Plain hrefs rather than in-app scrolling: this page is a
             separate entry, and src/main.jsx already scrolls to a hash on arrival. */}
         <nav className="ds-site-header__nav" aria-label="Site">
-          <a href="/work">Work</a>
+          <a href="/work">Work</a><a href="/services/">Services</a>
           <a href="/design-system" aria-current="page">Design System</a>
           <a href="/about">About</a>
           <a href="/#faq">Ask</a>
@@ -485,7 +485,7 @@ const TopBar = ({ theme, setTheme, navOpen, onToggleNav, triggerRef }) => {
         </nav>
         <div className="ds-site-header__actions">
           <ThemeToggle theme={theme} setTheme={setTheme} />
-          <a className="ds-header-cta" href="/#contact">Get in touch</a>
+          <a className="ds-header-cta" href="/services/#inquiry">Discuss a project</a>
         </div>
       </div>
     </header>
@@ -900,8 +900,8 @@ const DesignSystem = () => {
       <aside id="ds-section-navigation" ref={navigationRef} className="ds-sidebar" hidden={!navOpen} aria-label="Documentation navigation">
         <SideNavigation activeId={activeId} request={request} onNavigate={handleNavigate} />
         <nav className="ds-site-header__nav ds-mobile-site-nav" aria-label="Site">
-          <a href="/work">Work</a><a href="/design-system" aria-current="page">Design System</a><a href="/about">About</a>
-          <a href="/#faq">Ask</a><a href="/#contact">Contact</a><a className="ds-header-cta" href="/#contact">Get in touch</a>
+          <a href="/work">Work</a><a href="/services/">Services</a><a href="/design-system" aria-current="page">Design System</a><a href="/about">About</a>
+          <a href="/#faq">Ask</a><a href="/#contact">Contact</a><a className="ds-header-cta" href="/services/#inquiry">Discuss a project</a>
         </nav>
       </aside>
       <main id="ds-main" className="ds-content" tabIndex={-1}>

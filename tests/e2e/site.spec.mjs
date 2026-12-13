@@ -688,7 +688,7 @@ test('design system route exposes the public header and intro content', async ({
   await expect(banner.getByRole('link', { name: /^About$/ })).toHaveAttribute('href', '/about');
   await expect(banner.getByRole('link', { name: /^Ask$/ })).toHaveAttribute('href', '/#faq');
   await expect(banner.getByRole('link', { name: /^Contact$/ })).toHaveAttribute('href', '/#contact');
-  await expect(banner.getByRole('link', { name: /^Get in touch$/ })).toHaveAttribute('href', '/#contact');
+  await expect(banner.getByRole('link', { name: /^Discuss a project$/ })).toHaveAttribute('href', '/services/#inquiry');
   // Marks the current section for assistive tech.
   await expect(banner.getByRole('link', { name: /^Design System$/ })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('banner').getByRole('button', { name: /design system navigation/i })).toBeVisible();
@@ -1049,7 +1049,7 @@ test.describe('mobile navigation', () => {
     const panelNav = page.locator('#ds-section-navigation .ds-mobile-site-nav');
     await expect(panelNav.getByRole('link', { name: /^Work$/ })).toHaveAttribute('href', '/work');
     await expect(panelNav.getByRole('link', { name: /^Contact$/ })).toHaveAttribute('href', '/#contact');
-    await expect(panelNav.getByRole('link', { name: /^Get in touch$/ })).toBeVisible();
+    await expect(panelNav.getByRole('link', { name: /^Discuss a project$/ })).toBeVisible();
   });
 });
 
