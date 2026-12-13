@@ -123,3 +123,12 @@ test('a shared filler word cannot outweigh a distinctive one', () => {
     assert.equal(matchQuestion(query, index)?.answer.id, expected, `"${query}" misrouted`);
   }
 });
+
+test('consulting questions match their specific answer without displacing availability', () => {
+  for (const [query, id] of [
+    ['What services do you offer?', 'consulting-services'],
+    ['Can you review my product?', 'consulting-audit'],
+    ['Notion consulting', 'consulting-systems'],
+    ['contract', 'contract-or-fulltime'],
+  ]) assert.equal(matchQuestion(query, index)?.answer.id, id);
+});
