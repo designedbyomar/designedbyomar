@@ -28,7 +28,7 @@ If you're a hiring manager, founder, or product leader weighing a fractional or 
 
 ## What's in here
 
-- **Custom React 19 + Vite 8 single-page app** with multi-entry build (main app, design-system page, 404). The main app serves the homepage, `/work`, `/about`, `/ask`, `/privacy`, and an unlisted, noindexed `/ratecard` services page.
+- **Custom React 19 + Vite 8 single-page app** with multi-entry build (main app, design-system page, 404). The main app serves the homepage, `/work`, `/services/`, `/about`, `/ask`, `/privacy`, and an unlisted, noindexed `/ratecard`.
 - **Shared case-study content** in [`src/content/case-studies.json`](./src/content/case-studies.json), consumed by [`src/case-studies.js`](./src/case-studies.js) and [`postbuild.js`](./postbuild.js) so UI content, route metadata, and generated sitemap entries stay aligned.
 - **Static route generation** in [`postbuild.js`](./postbuild.js) — each case study gets its own URL with unique title, description, OG, Twitter card, canonical, and JSON-LD.
 - **Design system guide** in [`DESIGN.md`](./DESIGN.md), plus a public reference page at `/design-system` documenting tokens, components, patterns, motion, content, accessibility, and theming.
@@ -90,6 +90,8 @@ npx playwright install chromium
 ```
 
 ## Deploy
+
+[Preview or restore the pre-consulting site](docs/site-recovery.md) from the December 12, 2026 Git checkpoint.
 
 Canonical deploy target is **Vercel**. The repo is wired up via [`vercel.json`](./vercel.json) with security headers, long-lived asset caching, legacy-URL redirects, and the Ask function's duration limit. Static routes are generated files, so no SPA rewrite is needed.
 
@@ -216,7 +218,8 @@ Bump **minor** when the release adds capability or changes how something is rend
 │   └── smoke-github-contributions.mjs # prod smoke check for the GitHub endpoint
 ├── src/
 │   ├── main.jsx                    # main site app shell and homepage experience
-│   ├── rate-card-page.jsx          # unlisted services page
+│   ├── services-page.jsx           # consulting and project inquiries
+│   ├── rate-card-page.jsx          # unlisted pricing page
 │   ├── inquiry-controller.jsx      # inquiry form state, verification, and submission
 │   ├── case-studies.js             # normalized case-study content exports
 │   ├── routes.js                   # route parsing and route metadata helpers
@@ -232,7 +235,8 @@ Bump **minor** when the release adds capability or changes how something is rend
 │   │   ├── case-studies.json       # canonical case-study content
 │   │   ├── ask-answers.json        # reviewed Ask answers
 │   │   ├── static-page-copy.mjs    # copy shared by the app and static HTML
-│   │   ├── rate-card.mjs           # services page content (prices stay on that page)
+│   │   ├── services.mjs            # public services and related case studies
+│   │   ├── rate-card.mjs           # rates and commercial terms
 │   │   ├── inquiry.mjs             # inquiry form fields and validation
 │   │   └── privacy-policy.mjs      # privacy policy copy
 │   └── ui/                         # shared presentation components (see src/ui/README.md)
@@ -256,9 +260,17 @@ Bump **minor** when the release adds capability or changes how something is rend
 
 MIT — see [LICENSE](./LICENSE).
 
+## Consulting services
+
+[Services](https://www.designedbyomar.com/services/) is the public consulting page. Share fragments such as [UX audits](https://www.designedbyomar.com/services/#ux-audits), [automation](https://www.designedbyomar.com/services/#automation) or [project inquiries](https://www.designedbyomar.com/services/#inquiry). Keep published IDs stable. [Service copy and case-study relationships](src/content/services.mjs) drive the React page, static snapshot, structured data, related work links and project form choices.
+
+Review the first 60–90 days against the comparable period before launch. Check Search Console clicks and queries, consented GA4 page views for `services`, category clicks, project CTA clicks, case-study clicks and the gap between `inquiry_started` and `inquiry_submitted`. Compare qualified inquiries with confirmed calls and review unanswered Ask topics. A booking link click only measures intent. Add a standalone page when a recurring customer need has distinct work and useful detail to support it.
+
 ## Rate-card inquiries
 
-The unlinked, noindexed services page (`/ratecard`) can send inquiries to Omar’s inbox through `POST /api/contact`. Configure `RESEND_API_KEY` (sending-only), `CONTACT_FROM_EMAIL` (for example `Website inquiries <inquiries@designedbyomar.com>`), and `TURNSTILE_SECRET_KEY` server-side, plus `VITE_TURNSTILE_SITE_KEY` at build time. The Resend domain must be verified. Use Turnstile managed mode with the exact production and approved preview hostnames. Vercel’s `VERCEL_URL` and `VERCEL_BRANCH_URL` are accepted as exact preview hosts; `CONTACT_PREVIEW_HOST` can specify one additional exact test alias. No wildcard preview host is accepted.
+Both the public consulting page and the unlinked, noindexed rate card (`/ratecard`) can send inquiries to Omar’s inbox through `POST /api/contact`. Configure `RESEND_API_KEY` (sending-only), `CONTACT_FROM_EMAIL` (for example `Website inquiries <inquiries@designedbyomar.com>`), and `TURNSTILE_SECRET_KEY` server-side, plus `VITE_TURNSTILE_SITE_KEY` at build time. The Resend domain must be verified. Use Turnstile managed mode with the exact production and approved preview hostnames. Vercel’s `VERCEL_URL` and `VERCEL_BRANCH_URL` are accepted as exact preview hosts; `CONTACT_PREVIEW_HOST` can specify one additional exact test alias. No wildcard preview host is accepted.
+
+Public project requests send `source: services` and use the `services_inquiry` Turnstile action. Company and service are required. Website and budget are optional. The rate card retains its original fields, budget requirements and `ratecard_inquiry` action. Only the rate card displays prices.
 
 Deployment-specific preview URLs need their own exact hostname in the Turnstile widget; error `110200` indicates an unauthorized hostname. Recoverable verification errors offer a manual retry that preserves entered fields.
 
