@@ -1,6 +1,8 @@
 const fs = require('fs');
 let normalizeBlocks = (body) => (Array.isArray(body) ? body : []); // replaced below by the shared module
 let PRIVACY_POLICY;
+let services;
+let identity;
 let RATE_CARD;
 let rateCardStructuredData;
 let HOME_PAGE_COPY;
@@ -25,6 +27,7 @@ const ABOUT_URL = `${SITE_ORIGIN}/about`;
 const STATIC_SITE_LINKS = [
   ['Home', '/'],
   ['Work', '/work'],
+  ['Services', '/services/'],
   ['About', '/about'],
   ['Ask', '/ask'],
   ['Design System', '/design-system'],
@@ -266,6 +269,7 @@ function generateSitemap(distDir) {
   const staticPages = [
     { loc: `${SITE_ORIGIN}/`,              changefreq: 'weekly',  priority: '1.0' },
     { loc: `${SITE_ORIGIN}/work`,          changefreq: 'weekly',  priority: '0.9' },
+    { loc: services.SERVICES_META.url,       changefreq: 'monthly', priority: '0.9' },
     { loc: ABOUT_URL,                      changefreq: 'monthly', priority: '0.7' },
     { loc: ASK_URL,                        changefreq: 'weekly',  priority: '0.8' },
     { loc: `${SITE_ORIGIN}/design-system`, changefreq: 'monthly', priority: '0.7' },
@@ -364,6 +368,7 @@ const homepageContentHtml = () => staticSnapshotHtml([
   `<p>${escapeText(HOME_PAGE_COPY.workDescription)}</p>`,
   caseStudyLinksHtml(),
   '<p><a href="/work">View all selected work</a></p>',
+  `<h3>Working together</h3><p>${escapeText(services.SERVICES_INTRO.home)}</p><a href="/services/">Explore consulting services</a>`,
   '</section>',
   '<section>',
   '<h2>About Omar</h2>',
@@ -477,6 +482,9 @@ function caseStudyContentHtml(c, index) {
     section('Approach', c.approach),
     section('Outcome', c.outcome),
     caseStudyBodyHtml(c.body),
+    '<nav aria-label="Related services"><h2>Related services</h2>',
+    ...services.servicesForStudy(c.id).map(item => `<a href="/services/#${escapeAttr(item.id)}">${escapeText(item.name)}</a>`),
+    '</nav>',
     '</article>',
     '<nav aria-label="More case studies">',
     `<a href="/work/${escapeAttr(previous.id)}/">Previous: ${escapeText(previous.title)}</a>`,
@@ -665,6 +673,29 @@ function generateAskAnswers(distDir, indexHtml) {
   console.log(`\u2705 Ask: ${approved.length} approved answer(s) shipped${held ? `, ${held} draft(s) withheld` : ''}.`);
 }
 
+function servicesContentHtml() {
+  const { SERVICES_INTRO, SERVICE_GROUPS, SERVICE_FAQ } = services;
+  return staticSnapshotHtml([
+    '<main>',
+    `<h1>${escapeText(SERVICES_INTRO.title)}</h1><p>${escapeText(SERVICES_INTRO.description)}</p>`,
+    '<a href="#inquiry">Discuss a project</a><a href="/work">Explore my work</a>',
+    ...SERVICE_GROUPS.map(group => {
+      const study = CASE_STUDIES.find(entry => entry.id === group.example);
+      return [
+        `<section id="${escapeAttr(group.id)}"><p>${escapeText(group.label)}</p><h2>${escapeText(group.title)}</h2>`,
+        ...group.items.map(item => `<h3 id="${escapeAttr(item.id)}">${escapeText(item.name)}</h3><p>${escapeText(item.detail)}</p>`),
+        `<a href="/work/${escapeAttr(study.id)}/">${escapeText(study.title)}</a><p>${escapeText(group.outcome)}</p></section>`,
+      ].join('');
+    }),
+    '<h2>Before we start</h2>',
+    ...SERVICE_FAQ.map(([question, answer]) => `<h3>${escapeText(question)}</h3><p>${escapeText(answer)}</p>`),
+    '<section id="inquiry"><h2>What are you working on?</h2>',
+    `<a href="mailto:${escapeAttr(identity.CONTACT_EMAIL)}">${escapeText(identity.CONTACT_EMAIL)}</a>`,
+    `<a href="${escapeAttr(identity.BOOKING_URL)}">Book a 30-minute call</a>`,
+    '</section></main>',
+  ].join(''));
+}
+
 function generateRoutes() {
   const distDir = './dist';
   if (!fs.existsSync(distDir)) return;
@@ -674,6 +705,13 @@ function generateRoutes() {
     `${distDir}/index.html`,
     injectRootContent(indexHtml, homepageContentHtml(), HOME_TITLE),
   );
+
+  const servicesDir = `${distDir}/services`;
+  fs.mkdirSync(servicesDir, { recursive: true });
+  fs.writeFileSync(`${servicesDir}/index.html`, injectRootContent(
+    setStructuredData(setMeta(indexHtml, { ...services.SERVICES_META, image: DEFAULT_OG_IMAGE }), services.servicesStructuredData()),
+    servicesContentHtml(), services.SERVICES_META.title,
+  ));
 
   const rateDir = `${distDir}/ratecard`;
   fs.mkdirSync(rateDir, { recursive: true });
@@ -832,14 +870,17 @@ function generateRoutes() {
 }
 
 if (require.main === module) (async () => {
-  const [blockModule, privacyModule, staticPageCopyModule, rateCardModule, designSystemModule, identityModule] = await Promise.all([
+  const [blockModule, privacyModule, staticPageCopyModule, rateCardModule, designSystemModule, identityModule, servicesModule] = await Promise.all([
     import('./src/content/case-study-blocks.mjs'),
     import('./src/content/privacy-policy.mjs'),
     import('./src/content/static-page-copy.mjs'),
     import('./src/content/rate-card.mjs'),
     import('./src/content/design-system.mjs'),
     import('./src/content/identity.mjs'),
+    import('./src/content/services.mjs'),
   ]);
+  identity = identityModule;
+  services = servicesModule;
   ({ PERSON_SCHEMA: personSchema } = identityModule);
   ({ normalizeBlocks } = blockModule);
   ({ PRIVACY_POLICY } = privacyModule);

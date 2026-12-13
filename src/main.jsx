@@ -4,6 +4,8 @@ import { LinkButton } from './ui/controls.jsx';
 import { CaseStudyTag, CaseStudyMetadata } from './ui/case-study-meta.jsx';
 import { PORTRAIT_SIZES, PORTRAIT_DARK_SRCSET, PORTRAIT_LIGHT_SRCSET } from './portrait-media.mjs';
 import React from 'react';
+import { SERVICES_INTRO, SERVICES_META, servicesForStudy, servicesStructuredData } from './content/services.mjs';
+const ServicesPage = React.lazy(() => import('./services-page.jsx'));
 const RateCardPage = React.lazy(() => import('./rate-card-page.jsx'));
 import { SiteNavigation } from './ui/navigation.jsx';
 import { ContactCard } from './ui/contact-card.jsx';
@@ -1094,6 +1096,14 @@ const Work = () => {
             <AppIcon icon={ArrowUpRight} size={12} />
           </LinkButton>
         </Reveal>
+        <aside style={{ marginTop: 'var(--layout-2)', maxWidth: 'var(--content-reading-width)' }}>
+          <h3 style={{ margin: 0, fontSize: 'var(--font-size-case-subheading)', fontWeight: 'var(--font-weight-medium)' }}>Working together</h3>
+          <p style={{ color: 'var(--fg-secondary)', lineHeight: 'var(--line-height-relaxed)', fontSize: 'var(--font-size-prose)' }}>{SERVICES_INTRO.home}</p>
+          <LinkButton href="/services/" variant="text" className="text-link" style={{ minHeight: 'var(--control-hit-area)' }}
+            onClick={() => trackPortfolioEvent('service_cta_clicked', { ui_location: 'selected_work' })}>
+            Explore consulting services <AppIcon icon={ArrowUpRight} size={14} />
+          </LinkButton>
+        </aside>
       </div>
     </section>
   );
@@ -1299,6 +1309,17 @@ const CaseStudyPage = ({ c, onBack }) => {
           </LinkButton>
         </div>
       )}
+
+      <nav aria-label="Related services" style={{ marginTop: 'var(--layout-2)' }}>
+        <h2 style={{ fontSize: 'var(--font-size-case-subheading)', fontWeight: 'var(--font-weight-medium)' }}>Related services</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 'var(--space-6)' }}>
+          {servicesForStudy(c.id).map(item => <LinkButton key={item.id} variant="text" className="text-link"
+            style={{ minHeight: 'var(--control-hit-area)' }} href={`/services/#${item.id}`}
+            onClick={() => trackPortfolioEvent('service_cta_clicked', { ui_location: 'case_study', service_id: item.id, case_study_id: c.id })}>
+            {item.name} <AppIcon icon={ArrowUpRight} size={14} />
+          </LinkButton>)}
+        </div>
+      </nav>
 
       {/* Prev / Next */}
       <div className="cs-prevnext" style={{
@@ -2340,6 +2361,7 @@ const buildAskStructuredData = () => ({
 });
 
 const buildRouteStructuredData = (route, currentCase) => {
+  if (route.type === 'services') return servicesStructuredData();
   if (route.type === 'ratecard') return rateCardStructuredData(`${SITE_ORIGIN}/ratecard`);
   if (currentCase) {
     const url = `${SITE_ORIGIN}/work/${currentCase.id}/`;
@@ -2435,6 +2457,11 @@ const syncStructuredData = (route, currentCase) => {
 };
 
 const getRouteMeta = (route, currentCase) => {
+  if (route.type === 'services') return {
+    ...SERVICES_META, robots: 'index,follow,max-image-preview:large',
+    image: DEFAULT_OG_IMAGE, imageType: imageType(DEFAULT_OG_IMAGE),
+    imageWidth: 1200, imageHeight: 630, imageAlt: SERVICES_META.title,
+  };
   if (route.type === 'ratecard') return {
     title: RATE_CARD_META.metaTitle, description: RATE_CARD_META.description,
     url: `${SITE_ORIGIN}/ratecard`, robots: 'noindex,follow',
@@ -2596,7 +2623,8 @@ const useRoute = () => {
   React.useEffect(() => {
     const on = () => {
       const next = parsePortfolioRoute(window.location.pathname);
-      setRoute(next);
+      // Fragment changes within Services are in-page navigation, not new page views.
+      setRoute(previous => previous.type === 'services' && next.type === 'services' ? previous : next);
     };
     window.addEventListener('popstate', on);
     return () => window.removeEventListener('popstate', on);
@@ -2604,8 +2632,9 @@ const useRoute = () => {
 
   React.useEffect(() => {
     const onClick = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const a = e.target.closest('a');
-      if (a && a.href) {
+      if (a && a.href && !a.target && !a.hasAttribute('download')) {
         const url = new URL(a.href);
         if (url.origin === window.location.origin) {
           if (url.pathname === window.location.pathname && url.hash) return;
@@ -2812,6 +2841,7 @@ const App = () => {
 
     previousRouteKeyRef.current = nextRouteKey;
 
+    if (route.type === 'services') return undefined; // Lazy page owns fragment focus and scrolling.
     if (route.type === 'home' && window.location.hash) {
       const id = window.location.hash.slice(1);
       const frame = window.requestAnimationFrame(() => {
@@ -2938,7 +2968,11 @@ const App = () => {
       <div style={{ opacity: loading ? 0 : 1, transition: 'opacity var(--duration-very-slow) ease var(--duration-fastest)' }}>
         <Nav theme={theme} setTheme={setTheme} onHome={goHome} scrollToSection={scrollToSection} />
         <main>
-          {route.type === 'ratecard' ? (
+          {route.type === 'services' ? (
+            <React.Suspense fallback={<p role="status">Loading services…</p>}>
+              <ServicesPage onEvent={trackPortfolioEvent} />
+            </React.Suspense>
+          ) : route.type === 'ratecard' ? (
             <React.Suspense fallback={<p role="status" style={{ padding: 'var(--space-8) var(--space-6)' }}>Loading services &amp; rates…</p>}>
               <RateCardPage onEvent={trackPortfolioEvent} />
             </React.Suspense>

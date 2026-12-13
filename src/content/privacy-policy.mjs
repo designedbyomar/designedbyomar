@@ -1,7 +1,7 @@
 export const PRIVACY_POLICY = {
   title: 'Privacy Policy',
   subtitle: 'No creepy tracking',
-  lastUpdated: 'November 10, 2026',
+  lastUpdated: 'December 12, 2026',
   blocks: [
     {
       type: 'paragraph',
@@ -39,6 +39,7 @@ export const PRIVACY_POLICY = {
       items: [
         'which pages are visited',
         'what links or sections people engage with',
+        'whether a consulting inquiry was started or successfully submitted, without its contents',
         'how long people stay',
         'what devices or browsers are being used',
         'general location, such as country or city-level information',
@@ -105,7 +106,7 @@ export const PRIVACY_POLICY = {
     },
     {
       type: 'paragraph',
-      text: 'The inquiry form sends your contact details, goals, timing, budget, and any optional company, website, or service information through Vercel to Resend for delivery to my inbox. Cloudflare Turnstile checks the form for abuse and processes verification and technical data, including your IP address; it does not receive the inquiry fields from this site. These services support responding to your inquiry and preventing spam, independently of your analytics choice. Form contents are not stored in browser storage or sent to analytics. Messages may remain in my inbox and email delivery records as needed to handle the conversation.',
+      text: 'The inquiry forms send the details you provide, including contact information, project goals, timing, company, service, website and budget through Vercel to Resend for delivery to my inbox. Cloudflare Turnstile checks the form for abuse and processes verification and technical data, including your IP address; it does not receive the inquiry fields from this site. These services support responding to your inquiry and preventing spam, independently of your analytics choice. Form contents are not stored in browser storage or sent to analytics. Messages may remain in my inbox and email delivery records as needed to handle the conversation.',
     },
     { type: 'heading', text: 'Legal Basis' },
     {

@@ -17,8 +17,8 @@ export const PRINCIPAL_TITLE = 'Principal Product Designer';
 export const HOME_DESCRIPTION = 'Omar Tavarez is a principal product designer for AI workflows, design systems, fintech, and healthcare SaaS. Available for fractional and freelance work.';
 export const SITE_DESCRIPTION = 'Portfolio site for Omar Tavarez, a principal product designer focused on AI workflows, design systems, fintech, healthcare SaaS, and enterprise UX.';
 
-// Engagement types from the services page, without prices. Pricing is shared
-// directly, so the services page stays noindex and is never linked from here.
+// Engagement types from the rate card, without prices. Pricing is shared
+// directly, so the rate card stays noindex and is never linked from here.
 const service = (name, description) => ({
   '@type': 'Offer',
   itemOffered: { '@type': 'Service', name, description },

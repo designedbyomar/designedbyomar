@@ -1,4 +1,5 @@
 export const parsePortfolioRoute = (path) => {
+  if (/^\/services\/?$/.test(path)) return { type: 'services' };
   if (path.match(/^\/ratecard\/?$/)) return { type: 'ratecard' };
   if (path.match(/^\/privacy\/?$/)) return { type: 'privacy' };
   if (path.match(/^\/about\/?$/)) return { type: 'about' };
@@ -10,6 +11,7 @@ export const parsePortfolioRoute = (path) => {
 
 export const isPortfolioRoutePath = (path) => (
   path === '/'
+  || /^\/services\/?$/.test(path)
   || /^\/ratecard\/?$/.test(path)
   || path === '/privacy'
   || path === '/about'

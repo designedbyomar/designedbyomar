@@ -1,6 +1,7 @@
 import React from 'react';
 import { LAYOUT } from './constants.js';
 import { InquiryController } from './inquiry-controller.jsx';
+import { INQUIRY_FIELDS } from './content/inquiry.mjs';
 import { RATE_CARD } from './content/rate-card.mjs';
 import { ServiceRateGroup } from './ui/service-list.jsx';
 import { Disclosure } from './ui/disclosure.jsx';
@@ -28,7 +29,7 @@ const RateCardPage = ({ onEvent }) => {
   <section ref={contactRef} tabIndex={-1} id="rate-contact" className="rate-card-page__contact" aria-labelledby="rate-contact-title">
     <h2 id="rate-contact-title">{RATE_CARD.contactTitle}</h2>
     <p>{RATE_CARD.contactDescription}</p>
-    <InquiryController selectionRequest={selectionRequest} contactRef={contactRef} />
+    <InquiryController fields={INQUIRY_FIELDS} selectionRequest={selectionRequest} contactRef={contactRef} />
     <p>Prefer email? Use the link or copy the address below.</p>
     <ContactCard label="Email" value={RATE_CARD.email} href={emailHref} copyValue={RATE_CARD.email} eventName="contact_click_email" copyEventName="copy_email_click" copyTarget="email" section="ratecard" onEvent={onEvent} />
   </section>

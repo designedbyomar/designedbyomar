@@ -33,6 +33,7 @@ const REVIEW_ROOT = new URL('../', import.meta.url);
 // build-time check into an arbitrary file reader.
 const ALLOWED_REVIEW_FILES = new Set([
   'docs/ai-workflow.md',
+  'src/content/services.mjs',
 ]);
 
 /** Flatten a case study's claim-bearing fields to a stable text blob. */

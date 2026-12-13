@@ -16,7 +16,7 @@ Secondary: recruiters, peers, and collaborators who may forward the site, and AI
 
 Public portfolio and proof of work for Omar Tavarez. The site exists to turn qualified visitors into conversations, mainly about fractional and freelance work while he is not seeking a full-time role. Success means a founder or product leader finishes a case study and reaches out — not because the site was impressive, but because the work was undeniable and the presentation earned their trust.
 
-Services and pricing live on an unlisted, noindexed page that is shared directly. Public surfaces describe the kinds of engagements without publishing prices.
+One public consulting page connects client needs to case studies and a project inquiry. The unlisted, noindexed rate card is shared directly. Public surfaces describe engagements without publishing prices.
 
 The public repo and open codebase are part of the artifact: they demonstrate AI-assisted design-engineering workflow and production-grade thinking, not just visual output.
 

@@ -1152,6 +1152,64 @@
       "answer": "Yes. His strongest leadership examples come from creating clarity and momentum rather than relying on a reporting line.\n\nFor Plastiq's marketing relaunch, he stepped into the creative lead role while the Head of Design was occupied elsewhere, aligned an eight-person cross-functional team, and delivered in three to four weeks. On Disney's Unified Ad Platform, he led design across engineers, product, business analysis, brand directors, sales and operations while mentoring other designers. On Athena, he co-led an organizational system that required teams to adopt shared principles and governance.\n\nThose projects show that he can lead through influence even when a reporting line is not the source of authority.",
       "status": "approved",
       "sourcesFingerprint": "641f80f0f9e0"
+    },
+    {
+      "id": "consulting-services",
+      "topic": "consulting",
+      "question": "What consulting services does Omar offer?",
+      "aliases": [
+        "what services do you offer",
+        "consulting services",
+        "can Omar help with an MVP",
+        "fractional design leadership",
+        "what services does Omar provide"
+      ],
+      "answer": "Omar works directly with founders and teams on product strategy, MVP design, AI interfaces, UX audits and design systems. He also offers fractional design leadership, websites and workflow automation. For a first conversation, send a short description of the problem and when you need to solve it.",
+      "sources": [],
+      "reviewFiles": [
+        "src/content/services.mjs"
+      ],
+      "status": "approved",
+      "sourcesFingerprint": "d406bf3940fb"
+    },
+    {
+      "id": "consulting-audit",
+      "topic": "consulting",
+      "question": "Can Omar do a UX audit?",
+      "aliases": [
+        "UX audit",
+        "can you review my product",
+        "can he audit a user flow",
+        "product audit"
+      ],
+      "answer": "Yes. Start with one task that customers struggle to finish, such as completing a checkout. Omar can review the flow, point out where the interface gets in the way and recommend changes in order of impact and effort. He shares scope and pricing directly.",
+      "sources": [],
+      "reviewFiles": [
+        "src/content/services.mjs"
+      ],
+      "status": "approved",
+      "sourcesFingerprint": "d406bf3940fb"
+    },
+    {
+      "id": "consulting-systems",
+      "topic": "consulting",
+      "question": "Can Omar help automate a small business?",
+      "aliases": [
+        "Notion consulting",
+        "can you automate our workflow",
+        "business automation",
+        "does Omar build websites",
+        "internal tools consulting"
+      ],
+      "answer": "Yes. Omar can build a website, set up a Notion workspace or connect forms and a CRM so leads reach the right person. For an example of his approach to automation, Posting Assistant shows how billing staff could review and correct AI suggestions before posting a payment.",
+      "sources": [
+        "posting-asst"
+      ],
+      "reviewFiles": [
+        "src/content/services.mjs"
+      ],
+      "status": "approved",
+      "sourcesFingerprint": "87bd4a69eb28"
     }
   ]
 }

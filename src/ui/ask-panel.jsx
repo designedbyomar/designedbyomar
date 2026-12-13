@@ -190,6 +190,11 @@ export const AskPanel = ({ query, setQuery, submit, canSubmit, prefersReducedMot
               )}
             </div>
             <AnswerBody studies={studies} onEvent={onEvent} text={result.answer} citedIds={result.sources ?? []} answerId={result.id} />
+            {result.topic === 'consulting' && (
+              <LinkButton href="/services/" variant="secondary" onClick={() => onEvent('service_cta_clicked', { ui_location: 'ask', answer_id: result.id })}>
+                Explore consulting services
+              </LinkButton>
+            )}
             {sourcesFor(result).length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                 {sourcesFor(result).map(caseStudy => (

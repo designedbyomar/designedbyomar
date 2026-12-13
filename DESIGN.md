@@ -76,7 +76,7 @@ For design-facing work, review the result as an experience, not only as code:
 
 `src/ui/` contains the presentation modules imported by both application entries. `src/design-system-specimens.jsx` renders these components with labelled, deterministic fixtures. The reference entry never imports `main.jsx`. Production adapters retain routing, analytics, consent storage, and Ask/GitHub requests; presentation modules receive content, state, and callbacks.
 
-Navigation uses standalone `/work` and `/about` pages. Its mobile menu closes on Escape and on selection. Contact links and copy buttons are sibling controls; copying reports success only after the clipboard operation succeeds. Icon buttons require accessible labels. Ask distinguishes reviewed answers, model drafts, loading, and unavailable states.
+Navigation uses standalone `/work`, `/services/` and `/about` pages. Discuss a project opens the consulting inquiry. Contact still leads to the homepage resources. Its mobile menu closes on Escape and on selection. Contact links and copy buttons are sibling controls; copying reports success only after the clipboard operation succeeds. Icon buttons require accessible labels. Ask distinguishes reviewed answers, model drafts, loading, and unavailable states.
 
 About tiles and stacks share their layout and open callback. The lightbox uses Escape, a focus trap, and restores focus to the opening tile. Stacks respond to viewport width; reduced-motion preference disables their motion. Page controllers retain scroll choreography.
 
@@ -95,6 +95,10 @@ The portrait image occupies 88% of its square wrapper. Below 639px its slot is `
 ## Service lists
 
 `ServiceRateCard` and `ServiceRateGroup` render full-strength category-gradient headers with solid contrast-tested titles, regular-weight translucent category badges, 32px prices, DS-green inclusion checks, timing, inclusion checklists, and visible best-fit and scope details. Fixed and starting prices use the same treatment. Three desktop columns become two below 1054px and one below 640px. Ongoing support has stacked Fractional Design and Website Support subsections with two cards occupying the first two tracks of the same responsive grid, matching card widths across categories. Shared grid tracks align headers, pricing dividers, and description starts within each row. Dividers reuse the category gradient. The services page aligns with the homepage’s 1200px content width. Optional inquiry callbacks stay in production adapters, which select a service and focus contact without losing other form fields. The content also feeds static HTML; reference specimens use labelled fixtures and local actions. `/design-system#service-gradients` documents the three reusable gradients and accessible header treatment.
+
+## Consulting page
+
+The public services page uses the portfolio’s numbered section labels, editorial columns, responsive case-study covers, disclosures and contact cards. Allow space for the sticky header at each fragment. At 820px and below, keep the heading, service choices and example in reading order. Each action preselects its service in the shared inquiry form. Keep rates on the separate unlisted page.
 
 ## Disclosure
 
