@@ -1,8 +1,9 @@
-import { INQUIRY_FIELDS, validateInquiry } from '../src/content/inquiry.mjs';
+import { PROJECT_FIELDS } from '../src/content/project-inquiry.mjs';
+import { validateFields } from '../src/content/inquiry-fields.mjs';
+import { INQUIRY_FIELDS } from '../src/content/inquiry.mjs';
 
 const RECIPIENT = 'omar@designedbyomar.com';
 const MAX_BYTES = 32768;
-const ACTION = 'ratecard_inquiry';
 const response = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
@@ -71,17 +72,20 @@ export const createHandler = ({ fetchImpl = fetch, getEnv = () => process.env, n
     let body;
     try { body = await readBody(request); } catch { return response({ error: 'Invalid or oversized request.' }, 400); }
     if (!body || Array.isArray(body) || typeof body !== 'object' || body.websiteTrap) return response({ error: 'Unable to submit this inquiry.' }, 400);
-    const { values, errors, valid } = validateInquiry(body);
+    const project = body.source === 'services';
+    const source = project ? 'services' : 'ratecard';
+    const fields = project ? PROJECT_FIELDS : INQUIRY_FIELDS;
+    const { values, errors, valid } = validateFields(body, fields);
     if (!valid) return response({ error: 'Please check the highlighted fields.', errors }, 400);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submissionId || '') || typeof body.token !== 'string' || !body.token || body.token.length > 2048) return response({ error: 'Please refresh verification and try again.' }, 400);
     try {
       const verification = await postJson('https://challenges.cloudflare.com/turnstile/v0/siteverify', { secret: env.TURNSTILE_SECRET_KEY, response: body.token, ...(ip !== 'unknown' && { remoteip: ip }) });
-      if (!verification.success || !hosts.has(verification.hostname) || verification.action !== ACTION) return response({ error: 'Verification expired or failed. Please verify again.', verificationFailed: true }, 400);
+      if (!verification.success || !hosts.has(verification.hostname) || verification.action !== `${source}_inquiry`) return response({ error: 'Verification expired or failed. Please verify again.', verificationFailed: true }, 400);
       const email = await postJson('https://api.resend.com/emails', {
         from: env.CONTACT_FROM_EMAIL, to: [RECIPIENT], reply_to: values.email,
-        subject: 'Website inquiry — services & rates',
-        text: INQUIRY_FIELDS.map(field => `${field.label}:\n${values[field.name] || 'Not provided'}`).join('\n\n'),
-      }, { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Idempotency-Key': `ratecard/${body.submissionId}` });
+        subject: project ? 'Website inquiry — consulting project' : 'Website inquiry — services & rates',
+        text: fields.map(field => `${field.label}:\n${values[field.name] || 'Not provided'}`).join('\n\n'),
+      }, { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Idempotency-Key': `${source}/${body.submissionId}` });
       if (!email.id) throw new Error('missing-id');
       return response({ sent: true });
     } catch { return response({ error: 'We couldn’t confirm that your inquiry was sent. Try again or email Omar directly.' }, 502); }

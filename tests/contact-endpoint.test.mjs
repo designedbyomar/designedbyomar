@@ -95,3 +95,30 @@ test('the upstream deadline aborts a stalled email request', async () => {
   assert.equal((await handler(request())).status, 502);
   assert.equal(aborted, true);
 });
+
+test('public consulting requests use their own fields and verification action', async () => {
+  const project = {
+    name: valid.name, email: valid.email, source: 'services', company: 'Example',
+    timing: 'Later', service: 'UX audits', goals: valid.goals,
+    submissionId: valid.submissionId, token: valid.token,
+  };
+  const calls = [];
+  const handler = createHandler({ getEnv: () => env, fetchImpl: async (url, init) => {
+    calls.push(init);
+    return json(url.includes('siteverify') ? { ...verify, action: 'services_inquiry' } : { id: 'accepted' });
+  } });
+  for (const overrides of [{ company: '' }, { service: 'Product Audit' }, { budget: 'unexpected' }]) {
+    assert.equal((await handler(request({ ...project, ...overrides }))).status, 400);
+  }
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await (await handler(request(project))).json(), { sent: true });
+  const message = JSON.parse(calls[1].body);
+  assert.equal(message.reply_to, project.email);
+  assert.match(message.text, /UX audits/);
+  assert.doesNotMatch(message.text, /Budget basis/);
+  assert.equal(calls[1].headers['Idempotency-Key'], `services/${project.submissionId}`);
+  assert.equal((await handler(request(valid))).status, 400);
+  assert.equal(calls.length, 3);
+  const wrongAction = createHandler({ getEnv: () => env, fetchImpl: async () => json(verify) });
+  assert.equal((await wrongAction(request(project))).status, 400);
+});

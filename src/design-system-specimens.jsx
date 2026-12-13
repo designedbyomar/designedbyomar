@@ -1,6 +1,6 @@
 import { InquiryForm } from './ui/inquiry-form.jsx';
 import { FormField } from './ui/form-field.jsx';
-import { emptyInquiry, validateInquiry } from './content/inquiry.mjs';
+import { INQUIRY_FIELDS, emptyInquiry, validateInquiry } from './content/inquiry.mjs';
 import { ServiceRateGroup } from './ui/service-list.jsx';
 import React from 'react';
 import { Button, IconButton, LinkButton, CopyButton } from './ui/controls.jsx';
@@ -119,7 +119,7 @@ const InquirySpecimen = () => {
   const summaryRef = React.useRef(null);
   return <>
     <StatePicker value={status} onChange={next => { setStatus(next); setErrors(next === 'validation' ? { email: 'Enter a valid email address.' } : {}); }} states={['idle', 'validation', 'sending', 'sent', 'error', 'verification-unavailable']} />
-    <InquiryForm idPrefix={`ds-inquiry-${id}`} values={values} errors={errors} status={status}
+    <InquiryForm fields={INQUIRY_FIELDS} idPrefix={`ds-inquiry-${id}`} values={values} errors={errors} status={status}
       message={status === 'error' ? 'Example failure. Nothing was sent.' : ''} ready={status !== 'verification-unavailable'} summaryRef={summaryRef}
       onChange={(name, value) => { setValues(previous => ({ ...previous, [name]: value })); setErrors({}); setStatus(previous => previous === 'verification-unavailable' ? previous : 'idle'); }}
       onSubmit={event => { event.preventDefault(); const checked = validateInquiry(values); setErrors(checked.errors); setStatus(checked.valid ? 'sent' : 'error'); if (!checked.valid) requestAnimationFrame(() => summaryRef.current?.focus()); }}
