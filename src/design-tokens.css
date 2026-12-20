@@ -24,6 +24,8 @@
   --font-size-case-lede: clamp(17px, 1.4vw, 21px);
   --radius-cover: 10px;
   --size-portrait-wrapper: 590px;
+  --size-portrait-name-card: 198px;
+  --size-portrait-metric: 148px;
 
 
   /* Semantic roles preserve the portfolio's established computed sizes. */

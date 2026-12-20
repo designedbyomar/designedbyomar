@@ -1,3 +1,13 @@
+export const PORTRAIT_TITLES = [
+  'Designer of Complicated Things',
+  'Professional Problem Solver',
+  'Product Designer by Trade. Artist by Nature.',
+  'Professional Overthinker',
+  'Edge Case Enthusiast',
+  'Chaos Coordinator',
+  'Designer. Maker. Beat Selector.',
+];
+
 export const HOME_PAGE_COPY = {
   titleLead: 'I make complicated products',
   titleAccent: 'make sense.',

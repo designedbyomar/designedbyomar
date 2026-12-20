@@ -39,6 +39,8 @@ All notable changes to designedbyomar.com are documented here.
 
 ### Changed
 - 2026-12-20 — Update Vite to 8.3.7 and refresh locked development dependencies to pass the dependency audit.
+- 2026-12-20 — Pair Omar’s name in Geist with seven rotating mono titles that change on interaction and animate letter by letter while the portrait is open.
+- 2026-12-20 — Space the portrait highlights farther apart on small screens to keep the cards from overlapping.
 - 2026-11-26 — Refresh the homepage headline and supporting copy, using a single solid headline color and matching design-system examples.
 - 2026-11-10 — Refresh README, PRODUCT.md, the AI-workflow notes, and the shared-component contracts to match the current site: fractional and freelance audience, every environment variable, accurate JSON-LD and header lists, and the current project layout. Point component docs and DESIGN.md at the reorganized design-system sections and modules. Merge duplicate changelog headings and date every unreleased entry.
 - 2026-11-10 — Make fractional and freelance availability discoverable: the homepage description, llms.txt, and Person structured data now describe engagement types (no prices), add the About page to llms.txt, and read one shared identity source so every route's Person schema matches.

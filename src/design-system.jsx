@@ -1,5 +1,6 @@
 import { Disclosure } from './ui/disclosure.jsx';
-import { HOME_PAGE_COPY } from './content/static-page-copy.mjs';
+import { HOME_PAGE_COPY, PORTRAIT_TITLES } from './content/static-page-copy.mjs';
+import { PortraitTitle } from './portrait-title.jsx';
 import { PERSON_SCHEMA } from './content/identity.mjs';
 import { DESIGN_SYSTEM_GROUPS, DESIGN_SYSTEM_SECTIONS, DESIGN_SYSTEM_BY_ID } from './content/design-system.mjs';
 import { useDocumentationNavigation } from './design-system-navigation.jsx';
@@ -512,7 +513,7 @@ const PatternPreview = ({ kind }) => (
       <>
         <div className="mono-label">Hero system</div>
         <h3>{HOME_PAGE_COPY.titleLead} {HOME_PAGE_COPY.titleAccent}</h3>
-        <span className="hero-name-card">{PERSON_SCHEMA.name}</span>
+        <span className="hero-name-card">{PERSON_SCHEMA.name}<PortraitTitle text={PORTRAIT_TITLES[0]} /></span>
         <p>Editorial type, proof copy, and signature motion stay in balance.</p>
       </>
     )}
