@@ -1,4 +1,26 @@
-/* Compact identity treatment; the homepage supplies positioning and motion. */
+/* The portrait highlights and the static design-system example share a surface. */
+.hero-stat-card,
+.hero-name-card {
+  background: var(--portrait-card-background);
+  border: var(--portrait-card-border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--portrait-card-shadow);
+  backdrop-filter: var(--blur-medium);
+  -webkit-backdrop-filter: var(--blur-medium);
+  color: var(--fg-primary);
+}
+@media (max-width: 820px) {
+  .hero-stat-card,
+  .hero-name-card { border-radius: var(--radius-image); }
+}
+:where([data-theme="light"]) .hero-name-card {
+  border: var(--border-signature-width) solid var(--color-gray-100);
+  border-radius: var(--radius-comfort);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .hero-name-card,
 .hero-stat-card.hero-name-card {
   display: inline-flex;
@@ -7,18 +29,11 @@
   width: var(--size-portrait-name-card);
   max-width: 100%;
   padding: var(--space-2);
-  border: var(--border-signature-width) solid var(--color-gray-100);
-  border-radius: var(--radius-comfort);
-  background: var(--color-white);
-  color: var(--color-omar-black);
-  box-shadow: var(--shadow-card-subtle);
   font-family: var(--font-sans);
   font-size: var(--font-size-body-lg);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-normal);
   letter-spacing: var(--tracking-heading);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .hero-stat-card.hero-name-card {
   top: 10%;
@@ -30,6 +45,9 @@
   font: var(--font-weight-regular) var(--font-size-mono-sm)/var(--line-height-normal) var(--font-mono);
   letter-spacing: normal;
   text-wrap: balance;
+  color: var(--fg-secondary);
+}
+[data-theme="light"] .hero-name-title {
   color: color-mix(in srgb, currentColor calc(var(--opacity-68) * 100%), transparent);
 }
 /* Reserve the longest title's lines without measuring text on each change. */
@@ -80,12 +98,13 @@
   }
 }
 @media (forced-colors: active) {
-  .hero-name-card,
-  .hero-stat-card.hero-name-card {
+  .hero-stat-card,
+  .hero-name-card {
     background: Canvas;
     color: CanvasText;
     border-color: CanvasText;
   }
+  [data-theme] .hero-name-title { color: CanvasText; }
 }
 
 .text-link {

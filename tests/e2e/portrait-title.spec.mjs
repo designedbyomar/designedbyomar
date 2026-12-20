@@ -10,6 +10,31 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
+test('the name card matches the dark highlights and keeps its white light-mode surface', async ({ page }) => {
+  const portrait = page.getByRole('button', { name: 'Show hero highlights' });
+  const name = page.locator('.hero-name-card');
+  const metric = page.locator('.hero-stat-card:not(.hero-name-card)').first();
+  const surface = card => card.evaluate(element => {
+    const { backgroundColor, border, borderRadius, boxShadow, backdropFilter } = getComputedStyle(element);
+    return { backgroundColor, border, borderRadius, boxShadow, backdropFilter };
+  });
+  for (const width of [1440, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await portrait.focus();
+    await expect(name).toHaveCSS('opacity', '1');
+    expect(await surface(name)).toEqual(await surface(metric));
+    await expect(name).toHaveCSS('color', await metric.locator('.hero-stat-value').evaluate(el => getComputedStyle(el).color));
+    await expect(name.locator('.hero-name-title')).toHaveCSS('color', await metric.locator('.hero-stat-label').evaluate(el => getComputedStyle(el).color));
+  }
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await portrait.focus();
+  await expect(name).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(name).toHaveCSS('backdrop-filter', 'none');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await portrait.focus();
+  expect(await surface(name)).toEqual(await surface(metric));
+});
+
 test('the portrait cycles through all seven titles and remembers the last one across reloads', async ({ page }) => {
   const portrait = page.getByRole('button', { name: 'Show hero highlights' });
   const card = page.locator('.hero-name-card');

@@ -691,7 +691,7 @@ const SECTION_RENDERERS = {
 <p className="ds-reading-copy">Read each pattern as a composition: what appears first, what changes with state, and what the reader can do next. The examples reuse production presentation; page controllers retain routing, analytics, storage, and network requests.</p>
   </>,
   'hero-system': () => <>
-<ExampleFrame label="Page-specific composition sketch"><PatternPreview kind="hero" /></ExampleFrame><Details><p>The homepage pairs a clear statement of work with supporting copy, portrait media, and ambient motion. Its editorial placement stays in the homepage. This sketch illustrates hierarchy; it is not a shared hero component.</p></Details>
+<ExampleFrame label="Page-specific composition sketch"><PatternPreview kind="hero" /></ExampleFrame><Details><p>The homepage pairs a clear statement of work with supporting copy, portrait media, and ambient motion. The name card shares the portrait highlights’ translucent surface in dark mode and stays solid white in light mode. Its smaller mono title rotates only on the homepage.</p></Details>
   </>,
   'case-study-blocks': () => <>
 <Specimen kind="body" /><Details><p>CaseStudyBody accepts normalized authored blocks, an accent, and an optional heading-ID prefix. Keep heading levels meaningful inside the surrounding page. Images require descriptive alternative text; captions add context rather than repeating it.</p></Details>

@@ -368,18 +368,6 @@ const Portrait = ({ galaxy, theme }) => {
     };
   }, [isTouchLayout, prefersReducedMotion, statsVisible]);
 
-  const cardBaseStyle = isLight
-    ? {
-      background: 'rgba(255, 255, 255, var(--opacity-68))',
-      border: '1px solid rgba(23, 23, 23, var(--opacity-10))',
-      boxShadow: '0 18px 36px rgba(10, 114, 239, var(--opacity-10)), 0 10px 24px rgba(255, 91, 79, var(--opacity-8))',
-    }
-    : {
-      background: 'rgba(10, 10, 10, var(--opacity-42))',
-      border: '1px solid rgba(255, 255, 255, var(--opacity-12))',
-      boxShadow: '0 18px 44px rgba(0, 0, 0, var(--opacity-26))',
-    };
-
   const updatePointerMotion = (clientX, clientY, timestamp = performance.now()) => {
     if (isTouchLayout || prefersReducedMotion) return;
     const rect = portraitRef.current?.getBoundingClientRect();
@@ -495,7 +483,6 @@ const Portrait = ({ galaxy, theme }) => {
               ref={(node) => { statCardRefs.current[index] = node; }}
               className={`hero-stat-card${stat.kind === 'name' ? ' hero-name-card' : ''}${statsVisible ? ' is-visible' : ''}`}
               style={{
-                ...(stat.kind === 'name' ? {} : cardBaseStyle),
                 ...position,
                 transitionDelay: '0ms',
               }}
