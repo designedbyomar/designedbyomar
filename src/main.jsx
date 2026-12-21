@@ -2,6 +2,7 @@ import { PERSON_SCHEMA, HOME_DESCRIPTION, SITE_DESCRIPTION } from './content/ide
 import { RATE_CARD_META, rateCardStructuredData } from './content/rate-card-meta.mjs';
 import { LinkButton } from './ui/controls.jsx';
 import { CaseStudyTag, CaseStudyMetadata } from './ui/case-study-meta.jsx';
+import { PortraitIdentity, usePortraitTitle } from './portrait-title.jsx';
 import { PORTRAIT_SIZES, PORTRAIT_DARK_SRCSET, PORTRAIT_LIGHT_SRCSET } from './portrait-media.mjs';
 import React from 'react';
 const RateCardPage = React.lazy(() => import('./rate-card-page.jsx'));
@@ -171,35 +172,43 @@ const HERO_STATS = [
     value: '500+ research interviews',
     label: 'Career-wide · customers, operators, teams',
     desktop: { top: '72%', left: '-10%', maxWidth: 180 },
-    mobile: { top: '63%', left: '-2%', maxWidth: 150 },
+    mobile: { top: '70%', left: '-2%', maxWidth: 150 },
     motion: { phase: 1.8, radiusX: 7, radiusY: 5, boostX: 8, boostY: 6, parallaxX: -0.36, parallaxY: 0.10, rotate: 1.3, rotateBoost: 0.85, rotateDir: -1 },
   },
   {
     value: '4 design systems',
     label: 'Consistency at scale',
     desktop: { top: '18%', right: '2%', maxWidth: 180 },
-    mobile: { top: '14%', right: '0%', maxWidth: 148 },
+    mobile: { top: '7%', right: '-2%', maxWidth: 'min(38%, var(--size-portrait-metric))' },
     motion: { phase: 3.1, radiusX: 7, radiusY: 4, boostX: 8, boostY: 5, parallaxX: 0.34, parallaxY: -0.14, rotate: 1.2, rotateBoost: 0.8, rotateDir: 1 },
   },
   {
     value: '30+ launches',
     label: 'Products · platforms · workflows',
     desktop: { bottom: '8%', right: '4%', maxWidth: 180 },
-    mobile: { bottom: '10%', right: '4%', maxWidth: 144 },
+    mobile: { bottom: '4%', right: '2%', maxWidth: 144 },
     motion: { phase: 4.6, radiusX: 6, radiusY: 4, boostX: 7, boostY: 5, parallaxX: 0.28, parallaxY: 0.16, rotate: 1.0, rotateBoost: 0.75, rotateDir: 1 },
   },
   {
     value: '1,600+ users',
     label: 'Enterprise tool adoption',
     desktop: { top: '44%', right: '-10%', maxWidth: 170 },
-    mobile: { top: '38%', right: '0%', maxWidth: 140 },
+    mobile: { top: '40%', right: '0%', maxWidth: 140 },
     motion: { phase: 2.4, radiusX: 6, radiusY: 5, boostX: 7, boostY: 6, parallaxX: 0.32, parallaxY: -0.12, rotate: 1.1, rotateBoost: 0.8, rotateDir: 1 },
   },
 ];
 
+// Keep identity separate from the metrics used by the corpus authoring script.
+const HERO_CARDS = [...HERO_STATS, {
+  kind: 'name',
+  value: PERSON_SCHEMA.name,
+  motion: { phase: 5.4, radiusX: 3, radiusY: 3, boostX: 2, boostY: 2, parallaxX: -0.12, parallaxY: -0.08, rotate: 0.5, rotateBoost: 0.25, rotateDir: -1 },
+}];
+
 const Portrait = ({ galaxy, theme }) => {
   const isLight = theme === 'light';
-  const portraitRef = React.useRef(null);
+  const viewportWidth = useViewportWidth();
+  const [portraitRef, inView] = useReveal({ once: false, threshold: 0, rootMargin: '0px' });
   const statCardRefs = React.useRef([]);
   const motionRef = React.useRef({
     raf: 0,
@@ -250,6 +259,22 @@ const Portrait = ({ galaxy, theme }) => {
   }, [isTouchLayout]);
 
   const statsVisible = isTouchLayout ? touchStatsVisible : desktopStatsVisible;
+  const title = usePortraitTitle(statsVisible, inView, prefersReducedMotion);
+
+  React.useEffect(() => {
+    if (!touchStatsVisible) return;
+    const dismiss = event => {
+      if (!portraitRef.current?.contains(event.target)) setTouchStatsVisible(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [portraitRef, touchStatsVisible]);
+
+  const activate = () => {
+    if (statsVisible) title.cycle();
+    else if (isTouchLayout) { setTouchStatsVisible(true); setTouchHintDismissed(true); }
+    else setDesktopStatsVisible(true);
+  };
 
   React.useEffect(() => {
     const state = motionRef.current;
@@ -288,7 +313,7 @@ const Portrait = ({ galaxy, theme }) => {
 
       statCardRefs.current.forEach((card, index) => {
         if (!card) return;
-        const motion = HERO_STATS[index]?.motion;
+        const motion = HERO_CARDS[index]?.motion;
         if (!motion) return;
         const oscillationX = Math.cos(state.orbitTime + motion.phase) * (motion.radiusX + state.speed * motion.boostX);
         const oscillationY = Math.sin(state.orbitTime * 1.08 + motion.phase) * (motion.radiusY + state.speed * motion.boostY);
@@ -343,18 +368,6 @@ const Portrait = ({ galaxy, theme }) => {
     };
   }, [isTouchLayout, prefersReducedMotion, statsVisible]);
 
-  const cardBaseStyle = isLight
-    ? {
-      background: 'rgba(255, 255, 255, var(--opacity-68))',
-      border: '1px solid rgba(23, 23, 23, var(--opacity-10))',
-      boxShadow: '0 18px 36px rgba(10, 114, 239, var(--opacity-10)), 0 10px 24px rgba(255, 91, 79, var(--opacity-8))',
-    }
-    : {
-      background: 'rgba(10, 10, 10, var(--opacity-42))',
-      border: '1px solid rgba(255, 255, 255, var(--opacity-12))',
-      boxShadow: '0 18px 44px rgba(0, 0, 0, var(--opacity-26))',
-    };
-
   const updatePointerMotion = (clientX, clientY, timestamp = performance.now()) => {
     if (isTouchLayout || prefersReducedMotion) return;
     const rect = portraitRef.current?.getBoundingClientRect();
@@ -390,10 +403,11 @@ const Portrait = ({ galaxy, theme }) => {
   return (
     <div
       ref={portraitRef}
-      style={{ position: 'relative', width: '100%', maxWidth: 'var(--size-portrait-wrapper)', aspectRatio: '1/1', margin: '0 auto', cursor: 'pointer' }}
+      style={{ position: 'relative', width: '100%', maxWidth: 'var(--size-portrait-wrapper)', aspectRatio: '1/1', margin: '0 auto', cursor: 'pointer', userSelect: 'none', touchAction: 'manipulation' }}
       role="button"
       tabIndex={0}
       aria-label="Show hero highlights"
+      aria-description={statsVisible ? `${PERSON_SCHEMA.name} — ${title.text} · Activate for the next title. Escape to close.` : undefined}
       aria-pressed={statsVisible}
       onMouseEnter={(event) => {
         if (!isTouchLayout) {
@@ -409,18 +423,18 @@ const Portrait = ({ galaxy, theme }) => {
       }}
       onFocus={() => { if (!isTouchLayout) { setDesktopStatsVisible(true); setDesktopHintDismissed(true); } }}
       onBlur={() => {
-        if (!isTouchLayout) setDesktopStatsVisible(false);
+        setDesktopStatsVisible(false);
+        setTouchStatsVisible(false);
         resetPointerMotion();
       }}
-      onClick={() => { if (isTouchLayout) { setTouchStatsVisible((prev) => !prev); setTouchHintDismissed(true); } }}
+      onClick={activate}
       onKeyDown={(event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        if (isTouchLayout) {
-          setTouchStatsVisible((prev) => !prev);
-          setTouchHintDismissed(true);
-        } else {
-          setDesktopStatsVisible((prev) => !prev);
+        if (event.key === 'Escape') {
+          setDesktopStatsVisible(false);
+          setTouchStatsVisible(false);
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (!event.repeat) activate();
         }
       }}
     >
@@ -461,21 +475,24 @@ const Portrait = ({ galaxy, theme }) => {
       )}
       <div style={{ position: 'absolute', top: '2%', right: '-12%', bottom: '-8%', left: '-12%', zIndex: 'var(--z-component-cover)', pointerEvents: 'none' }}><Galaxy {...galaxy} /></div>
       <div className="hero-stats-layer" aria-hidden={!statsVisible ? true : undefined}>
-        {HERO_STATS.map((stat, index) => {
-          const position = isTouchLayout ? stat.mobile : stat.desktop;
+        {HERO_CARDS.map((stat, index) => {
+          const position = isTouchLayout || viewportWidth <= 1100 ? stat.mobile : stat.desktop;
           return (
             <div
               key={stat.value}
               ref={(node) => { statCardRefs.current[index] = node; }}
-              className={`hero-stat-card${statsVisible ? ' is-visible' : ''}`}
+              className={`hero-stat-card${stat.kind === 'name' ? ' hero-name-card' : ''}${statsVisible ? ' is-visible' : ''}`}
               style={{
-                ...cardBaseStyle,
                 ...position,
                 transitionDelay: '0ms',
               }}
             >
-              <div className="hero-stat-value">{stat.value}</div>
-              <div className="hero-stat-label">{stat.label}</div>
+              {stat.kind === 'name' ? (
+                <PortraitIdentity name={stat.value} {...title} animate={statsVisible && !prefersReducedMotion} />
+              ) : <>
+                <div className="hero-stat-value">{stat.value}</div>
+                <div className="hero-stat-label">{stat.label}</div>
+              </>}
             </div>
           );
         })}
@@ -720,8 +737,8 @@ const Hero = ({ galaxy, theme, scrollToSection }) => (
           <Dot /> <span>{ROLE_STATUS_COPY}</span>
         </div>
       )}
-      <h1 style={{ fontSize: 'var(--font-size-hero-title)', fontWeight: 'var(--font-weight-semibold)', lineHeight: 'var(--line-height-tight)', letterSpacing: 'var(--tracking-display)', color: 'var(--fg-primary)', margin: 0 }}>
-        {HOME_PAGE_COPY.titleLead} <span style={{ color: 'var(--fg-tertiary)' }}>{HOME_PAGE_COPY.titleAccent}</span>
+      <h1 style={{ fontSize: 'var(--font-size-hero-title)', fontWeight: 'var(--font-weight-semibold)', lineHeight: 'var(--line-height-tight)', letterSpacing: 'var(--tracking-display)', color: 'var(--fg-primary)', textWrap: 'balance', margin: 0 }}>
+        {HOME_PAGE_COPY.titleLead} {HOME_PAGE_COPY.titleAccent}
       </h1>
       <p style={{ fontSize: 'clamp(17px, 1.5vw, 21px)', fontWeight: 'var(--font-weight-regular)', lineHeight: 'var(--line-height-relaxed-plus)', color: 'var(--fg-secondary)', margin: 0, maxWidth: 520 }}>
         {HOME_PAGE_COPY.description}

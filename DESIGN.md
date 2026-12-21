@@ -86,6 +86,10 @@ Existing exact dimensions that do not fit the scale use semantic tokens in `src/
 
 ## Portrait delivery
 
+The portrait’s `.hero-name-card` pairs Omar’s name in Geist with a smaller Geist Mono title. All six highlights share padding, row spacing, borders, corner radii and shadows. The name card stays solid white in light mode and shares the translucent surface in dark mode. Keep it clear of the face and reserve space for the longest title.
+
+Hover, focus, or tap reveals a new title. Click, tap, Enter, or Space advances it. Escape or leaving the portrait dismisses the highlights. While visible, the title changes every four seconds using the loader’s letter animations. The footer’s blue pixel alien hops once with each new title and hides when the name row is too narrow. Reduced motion keeps manual changes instant, the alien still and automatic rotation off. `/design-system#hero-system` shows a static example.
+
 The portrait image occupies 88% of its square wrapper. Below 639px its slot is `0.88 × (viewport − 48px)`; through 820px it is capped at 519.2px. Above 820px the hero's second grid column gives `0.88 × (viewport − 96px) / 2.1`, capped at approximately 482.743px when the content reaches 1200px. The intrinsic transparent artwork stays contained within that slot. `src/portrait-media.mjs` specifies matching responsive candidates and sizes; regression assertions keep the homepage-only head preload in sync. Light candidates stop at the original 557px width; dark candidates stop at 1230px.
 
 ## Select-only dropdowns
