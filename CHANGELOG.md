@@ -5,6 +5,7 @@ All notable changes to designedbyomar.com are documented here.
 ## [Unreleased]
 
 ### Added
+- 2026-12-20 — Add the blue pixel alien beside Omar’s name with a single hop as each portrait title appears.
 - 2026-11-27 — Add a compact white mono name card beside the hero portrait, sharing the highlights’ reveal and reduced-motion behavior.
 - 2026-11-10 — Add dedicated badge, field, dropdown, layout, icon, and accessibility examples plus a theme-aware token reference sourced from CSS.
 - 2026-10-04 — Add a shared accessible dropdown with themed menus, inset chevrons, keyboard selection, and field-specific inquiry placeholders.
@@ -38,6 +39,7 @@ All notable changes to designedbyomar.com are documented here.
 - 2026-09-16 — Docs: a `Releases` section in `README.md` and a `Cutting A Release` procedure in the deployment runbook. Versions are recorded in `VERSION`, `package.json`, and the changelog heading, and all three have to agree — they drifted four patches apart between May and September 2026 because nothing read `VERSION` and no procedure existed. Covers semver choice, the verify-before-commit gate, tagging, and publishing a GitHub release
 
 ### Changed
+- 2026-12-20 — Match the padding, text spacing and borders across all six portrait cards in both themes.
 - 2026-12-20 — Match the portrait name card to the other highlights in dark mode and keep its white surface in light mode.
 - 2026-12-20 — Update Vite to 8.3.7 and refresh locked development dependencies to pass the dependency audit.
 - 2026-12-20 — Pair Omar’s name in Geist with seven rotating mono titles that change on interaction and animate letter by letter while the portrait is open.

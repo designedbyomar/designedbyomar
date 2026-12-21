@@ -2,7 +2,7 @@ import { PERSON_SCHEMA, HOME_DESCRIPTION, SITE_DESCRIPTION } from './content/ide
 import { RATE_CARD_META, rateCardStructuredData } from './content/rate-card-meta.mjs';
 import { LinkButton } from './ui/controls.jsx';
 import { CaseStudyTag, CaseStudyMetadata } from './ui/case-study-meta.jsx';
-import { PortraitTitle, usePortraitTitle } from './portrait-title.jsx';
+import { PortraitIdentity, usePortraitTitle } from './portrait-title.jsx';
 import { PORTRAIT_SIZES, PORTRAIT_DARK_SRCSET, PORTRAIT_LIGHT_SRCSET } from './portrait-media.mjs';
 import React from 'react';
 const RateCardPage = React.lazy(() => import('./rate-card-page.jsx'));
@@ -487,10 +487,9 @@ const Portrait = ({ galaxy, theme }) => {
                 transitionDelay: '0ms',
               }}
             >
-              {stat.kind === 'name' ? <>
-                {stat.value}
-                <PortraitTitle {...title} animate={statsVisible && !prefersReducedMotion} />
-              </> : <>
+              {stat.kind === 'name' ? (
+                <PortraitIdentity name={stat.value} {...title} animate={statsVisible && !prefersReducedMotion} />
+              ) : <>
                 <div className="hero-stat-value">{stat.value}</div>
                 <div className="hero-stat-label">{stat.label}</div>
               </>}

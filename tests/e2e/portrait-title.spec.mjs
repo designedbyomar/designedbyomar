@@ -15,8 +15,8 @@ test('the name card matches the dark highlights and keeps its white light-mode s
   const name = page.locator('.hero-name-card');
   const metric = page.locator('.hero-stat-card:not(.hero-name-card)').first();
   const surface = card => card.evaluate(element => {
-    const { backgroundColor, border, borderRadius, boxShadow, backdropFilter } = getComputedStyle(element);
-    return { backgroundColor, border, borderRadius, boxShadow, backdropFilter };
+    const { backgroundColor, border, borderRadius, boxShadow, backdropFilter, padding, gap } = getComputedStyle(element);
+    return { backgroundColor, border, borderRadius, boxShadow, backdropFilter, padding, gap };
   });
   for (const width of [1440, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -30,9 +30,26 @@ test('the name card matches the dark highlights and keeps its white light-mode s
   await portrait.focus();
   await expect(name).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(name).toHaveCSS('backdrop-filter', 'none');
+  const lightMetric = await surface(metric);
+  expect(await surface(name)).toEqual({ ...lightMetric, backgroundColor: 'rgb(255, 255, 255)', backdropFilter: 'none' });
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await portrait.focus();
   expect(await surface(name)).toEqual(await surface(metric));
+});
+
+test('the decorative alien gives the name room and stays still with reduced motion', async ({ page }) => {
+  const portrait = page.getByRole('button', { name: 'Show hero highlights' });
+  const alien = portrait.locator('.hero-name-alien');
+  await portrait.focus();
+  await expect(alien).toHaveAttribute('aria-hidden', 'true');
+  await expect(alien).toHaveCSS('animation-name', 'none');
+  for (const width of [320, 375, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(alien).toBeVisible({ visible: width !== 320 });
+    const row = portrait.locator('.hero-name-row');
+    expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth &&
+      el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
+  }
 });
 
 test('the portrait cycles through all seven titles and remembers the last one across reloads', async ({ page }) => {
@@ -60,23 +77,29 @@ test('the portrait cycles through all seven titles and remembers the last one ac
   await expect(title).not.toHaveText(first);
 });
 
-test('letters exit and enter on a timer and on click, stopping when the portrait closes', async ({ page }) => {
+test('letters cycle on a timer and on click with one alien hop per title', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const portrait = page.getByRole('button', { name: 'Show hero highlights' });
   const title = page.locator('.hero-name-title');
-  await title.evaluate(element => {
+  await portrait.evaluate(element => {
     element.addEventListener('animationstart', event => {
       if (event.animationName === 'letterExit') element.dataset.sawExit = 'true';
+      if (event.animationName === 'portrait-alien-hop') {
+        element.dataset.hops = String(Number(element.dataset.hops || 0) + 1);
+      }
     });
   });
   await portrait.hover();
   const first = await title.textContent();
   await expect(title.locator('.hero-title-letter').first()).toHaveCSS('animation-name', 'letterEnter');
-  await expect(title).toHaveAttribute('data-saw-exit', 'true', { timeout: 6000 });
+  await expect(portrait).toHaveAttribute('data-hops', '1');
+  await expect(portrait).toHaveAttribute('data-saw-exit', 'true', { timeout: 6000 });
   await expect(title).not.toHaveText(first);
+  await expect(portrait).toHaveAttribute('data-hops', '2');
   const second = await title.textContent();
   await portrait.click();
   await expect(title).not.toHaveText(second, { timeout: 2000 });
+  await expect(portrait).toHaveAttribute('data-hops', '3');
   await page.mouse.move(0, 0);
   await expect(title.locator('.hero-title-letter')).toHaveCount(0);
   await expect(portrait).toHaveAttribute('aria-pressed', 'false');

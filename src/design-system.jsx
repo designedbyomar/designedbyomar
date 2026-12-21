@@ -1,6 +1,6 @@
 import { Disclosure } from './ui/disclosure.jsx';
 import { HOME_PAGE_COPY, PORTRAIT_TITLES } from './content/static-page-copy.mjs';
-import { PortraitTitle } from './portrait-title.jsx';
+import { PortraitIdentity } from './portrait-title.jsx';
 import { PERSON_SCHEMA } from './content/identity.mjs';
 import { DESIGN_SYSTEM_GROUPS, DESIGN_SYSTEM_SECTIONS, DESIGN_SYSTEM_BY_ID } from './content/design-system.mjs';
 import { useDocumentationNavigation } from './design-system-navigation.jsx';
@@ -513,7 +513,7 @@ const PatternPreview = ({ kind }) => (
       <>
         <div className="mono-label">Hero system</div>
         <h3>{HOME_PAGE_COPY.titleLead} {HOME_PAGE_COPY.titleAccent}</h3>
-        <span className="hero-name-card">{PERSON_SCHEMA.name}<PortraitTitle text={PORTRAIT_TITLES[0]} /></span>
+        <span className="hero-name-card"><PortraitIdentity name={PERSON_SCHEMA.name} text={PORTRAIT_TITLES[0]} /></span>
         <p>Editorial type, proof copy, and signature motion stay in balance.</p>
       </>
     )}
@@ -691,7 +691,7 @@ const SECTION_RENDERERS = {
 <p className="ds-reading-copy">Read each pattern as a composition: what appears first, what changes with state, and what the reader can do next. The examples reuse production presentation; page controllers retain routing, analytics, storage, and network requests.</p>
   </>,
   'hero-system': () => <>
-<ExampleFrame label="Page-specific composition sketch"><PatternPreview kind="hero" /></ExampleFrame><Details><p>The homepage pairs a clear statement of work with supporting copy, portrait media, and ambient motion. The name card shares the portrait highlights’ translucent surface in dark mode and stays solid white in light mode. Its smaller mono title rotates only on the homepage.</p></Details>
+<ExampleFrame label="Page-specific composition sketch"><PatternPreview kind="hero" /></ExampleFrame><Details><p>The name card shares the portrait highlights’ spacing and border. It stays white in light mode and translucent in dark mode. On the homepage, the blue pixel alien hops once as each new title appears. It stays still with reduced motion and hides when space is tight.</p></Details>
   </>,
   'case-study-blocks': () => <>
 <Specimen kind="body" /><Details><p>CaseStudyBody accepts normalized authored blocks, an accent, and an optional heading-ID prefix. Keep heading levels meaningful inside the surrounding page. Images require descriptive alternative text; captions add context rather than repeating it.</p></Details>

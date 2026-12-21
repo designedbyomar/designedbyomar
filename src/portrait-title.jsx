@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlienPixel } from './footer-alien.jsx';
 import { PORTRAIT_TITLES } from './content/static-page-copy.mjs';
 
 const TITLE_KEY = 'omar.portrait-title';
@@ -44,7 +45,17 @@ export function usePortraitTitle(visible, inView, reducedMotion) {
   return { text: PORTRAIT_TITLES[index], exiting, advance, cycle };
 }
 
-export function PortraitTitle({ text, animate = false, exiting, advance }) {
+export function PortraitIdentity({ name, text, animate, exiting, advance }) {
+  return <>
+    <span className="hero-name-row">
+      {name}
+      <AlienPixel key={text} className="hero-name-alien" size="1em" title="" aria-hidden="true" />
+    </span>
+    <PortraitTitle text={text} animate={animate} exiting={exiting} advance={advance} />
+  </>;
+}
+
+function PortraitTitle({ text, animate = false, exiting, advance }) {
   // Keep words together and give every title the same total stagger time.
   return (
     <span className="hero-name-title" data-sizing-title={longestTitle} aria-hidden="true">
