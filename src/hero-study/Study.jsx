@@ -82,7 +82,9 @@ function Artwork({ mode, choice, theme, portraitRef, inView, statsVisible, title
     const image = host.querySelector('[data-hero-portrait]');
     const canvas = canvasRef.current;
     const styles = getComputedStyle(host);
-    const token = name => styles.getPropertyValue(name).trim();
+    // Vite can shorten hex tokens. Canvas appends alpha and WebGL reads byte pairs.
+    const token = name => styles.getPropertyValue(name).trim()
+      .replace(/^#([\da-f])([\da-f])([\da-f])$/i, '#$1$1$2$2$3$3');
     const palette = {
       blue: token('--color-develop-blue'), pink: token('--color-preview-pink'), red: token('--color-ship-red'),
       fg: token('--fg-primary'), bg: token('--bg-page'), black: token('--color-omar-black'), white: token('--color-white'),
