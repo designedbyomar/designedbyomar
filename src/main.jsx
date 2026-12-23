@@ -205,7 +205,13 @@ const HERO_CARDS = [...HERO_STATS, {
   motion: { phase: 5.4, radiusX: 3, radiusY: 3, boostX: 2, boostY: 2, parallaxX: -0.12, parallaxY: -0.08, rotate: 0.5, rotateBoost: 0.25, rotateDir: -1 },
 }];
 
-const Portrait = ({ galaxy, theme }) => {
+// The comparison is opt-in on development and preview builds only.
+const Study = (import.meta.env.DEV || import.meta.env.MODE === 'hero' || import.meta.env.VITE_VERCEL_ENV === 'preview')
+  && new URLSearchParams(location.search).has('hero')
+  ? React.lazy(() => import('./hero-study/Study.jsx'))
+  : null;
+
+const Portrait = ({ galaxy, theme, artwork }) => {
   const isLight = theme === 'light';
   const viewportWidth = useViewportWidth();
   const [portraitRef, inView] = useReveal({ once: false, threshold: 0, rootMargin: '0px' });
@@ -473,7 +479,9 @@ const Portrait = ({ galaxy, theme }) => {
           opacity: 0.65,
         }} />
       )}
-      <div style={{ position: 'absolute', top: '2%', right: '-12%', bottom: '-8%', left: '-12%', zIndex: 'var(--z-component-cover)', pointerEvents: 'none' }}><Galaxy {...galaxy} /></div>
+      {artwork ? artwork({ portraitRef, inView, title: title.text, statsVisible, prefersReducedMotion }) : (
+        <div style={{ position: 'absolute', top: '2%', right: '-12%', bottom: '-8%', left: '-12%', zIndex: 'var(--z-component-cover)', pointerEvents: 'none' }}><Galaxy {...galaxy} /></div>
+      )}
       <div className="hero-stats-layer" aria-hidden={!statsVisible ? true : undefined}>
         {HERO_CARDS.map((stat, index) => {
           const position = isTouchLayout || viewportWidth <= 1100 ? stat.mobile : stat.desktop;
@@ -783,7 +791,11 @@ const Hero = ({ galaxy, theme, scrollToSection }) => (
         Recent impact: <span style={{ color: 'var(--fg-secondary)', textTransform: 'none', letterSpacing: 'normal' }}>~40% faster workflows • 1,600+ enterprise users • $20M+ revenue-driving workflows</span>
       </div>
     </div>
-    <Portrait galaxy={galaxy} theme={theme} />
+    {Study ? (
+      <React.Suspense fallback={<Portrait galaxy={galaxy} theme={theme} />}>
+        <Study Portrait={Portrait} theme={theme} galaxy={galaxy} />
+      </React.Suspense>
+    ) : <Portrait galaxy={galaxy} theme={theme} />}
     </div>
   </section>
 );

@@ -1,0 +1,67 @@
+.hero-study {
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--layout-3);
+}
+.study-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-component-action);
+  pointer-events: none;
+  opacity: 0;
+}
+.study-art[data-ready] { opacity: 1; }
+.hero-study:has(.study-art[data-ready]) .hero-stats-layer {
+  --portrait-card-background: color-mix(in srgb, var(--bg-page) 88%, transparent);
+}
+.hero-study[data-study="shapes"]:not(:has(.study-art[data-ready])) .study-scenes {
+  visibility: hidden;
+}
+.hero-study[data-study="shapes"]:has(.study-art[data-ready]) [data-hero-portrait] {
+  mask-image: linear-gradient(163deg, black 42%, transparent 72%) !important;
+}
+.hero-study:not([data-study="shapes"]):has(.study-art[data-ready]) [data-hero-portrait] {
+  opacity: 0;
+}
+.study-controls, .study-scenes {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  gap: var(--space-1);
+}
+.study-controls {
+  top: calc(100% - var(--layout-1));
+  padding: var(--space-1);
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid var(--color-gray-100);
+  background: var(--bg-page);
+  border-radius: var(--radius-cover);
+}
+.study-scenes { top: calc(100% + var(--space-2)); }
+.study-controls .ds-button, .study-scenes .ds-button {
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-body-xs);
+}
+.study-scenes .ds-button {
+  font: var(--font-size-mono-sm) var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label-compact);
+}
+.study-scenes [aria-pressed=true] {
+  color: var(--fg-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-develop-blue);
+  text-underline-offset: var(--space-1);
+}
+@media (max-width: 1100px) {
+  .study-controls .ds-button { padding-inline: var(--space-2); }
+}
+@media (max-width: 375px) {
+  .study-controls .ds-button { padding-inline: var(--space-compact); font-size: var(--font-size-body-sm); }
+}

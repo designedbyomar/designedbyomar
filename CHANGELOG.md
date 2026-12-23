@@ -5,6 +5,7 @@ All notable changes to designedbyomar.com are documented here.
 ## [Unreleased]
 
 ### Added
+- 2026-12-22 — Add an opt-in homepage preview comparing logo shapes, personal collages and project footage with the current portrait.
 - 2026-12-20 — Add the blue pixel alien beside Omar’s name with a single hop as each portrait title appears.
 - 2026-11-27 — Add a compact white mono name card beside the hero portrait, sharing the highlights’ reveal and reduced-motion behavior.
 - 2026-11-10 — Add dedicated badge, field, dropdown, layout, icon, and accessibility examples plus a theme-aware token reference sourced from CSS.

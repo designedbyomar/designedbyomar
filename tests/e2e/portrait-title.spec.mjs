@@ -10,6 +10,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
+test('the production homepage ignores portrait preview links', async ({ page }) => {
+  await page.goto('/?hero=cinema');
+  const portrait = page.getByRole('button', { name: 'Show hero highlights' });
+  await expect(portrait).toBeVisible();
+  await expect(portrait.locator('[data-hero-portrait]')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Compare hero portraits' })).toHaveCount(0);
+  await expect(page.locator('.study-art')).toHaveCount(0);
+});
+
 test('the name card matches the dark highlights and keeps its white light-mode surface', async ({ page }) => {
   const portrait = page.getByRole('button', { name: 'Show hero highlights' });
   const name = page.locator('.hero-name-card');
